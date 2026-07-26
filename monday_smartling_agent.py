@@ -30,8 +30,10 @@ YESTERDAY = (
 ).strftime("%Y-%m-%d")
 SANNE_USER_ID = 217591
 YURI_MONDAY_USER_ID = 17121053
+EINAT_MONDAY_USER_ID = 23276230
 SANNE_SLACK_ID = "UGGPA6LS0"
 YURI_SLACK_ID = "U01EATB21GW"
+EINAT_SLACK_ID = "U028184JT8A"
 
 # Subitem column IDs
 TASK_STATUS_COL = "color_mkyf691e"
@@ -247,7 +249,10 @@ def post_monday_comment(subitem_id, language_names):
         f'class="mention">@Sanne Heijmans</a> '
         f'<a href="https://wix.monday.com/users/{YURI_MONDAY_USER_ID}" '
         f'data-mention-id="{YURI_MONDAY_USER_ID}" data-mention-type="user" '
-        f'class="mention">@Yuri Gidor</a>'
+        f'class="mention">@Yuri Gidor</a> '
+        f'<a href="https://wix.monday.com/users/{EINAT_MONDAY_USER_ID}" '
+        f'data-mention-id="{EINAT_MONDAY_USER_ID}" data-mention-type="user" '
+        f'class="mention">@Einat Lev</a>'
     )
     q = """
     mutation($item_id: ID!, $body: String!) {
@@ -260,6 +265,7 @@ def post_monday_comment(subitem_id, language_names):
         notification_text = f"Languages published: {lang_list}"
         _send_notification(str(SANNE_USER_ID), str(update_id), notification_text, "Post")
         _send_notification(str(YURI_MONDAY_USER_ID), str(update_id), notification_text, "Post")
+        _send_notification(str(EINAT_MONDAY_USER_ID), str(update_id), notification_text, "Post")
 
 
 def _send_notification(user_id, target_id, text, target_type):
@@ -670,7 +676,7 @@ def send_slack_report(rows):
         print("    No SLACK_BOT_TOKEN in .env — skipping Slack report")
         return
 
-    for recipient_id, name in [(SANNE_SLACK_ID, "Sanne"), (YURI_SLACK_ID, "Yuri")]:
+    for recipient_id, name in [(SANNE_SLACK_ID, "Sanne"), (YURI_SLACK_ID, "Yuri"), (EINAT_SLACK_ID, "Einat")]:
         try:
             r = requests.post(
                 "https://slack.com/api/chat.postMessage",
