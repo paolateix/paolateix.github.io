@@ -2,7 +2,7 @@ name: Monday + Smartling Agent
 
 on:
   schedule:
-    - cron: '0 7 * * 1-5'  # 10 AM Israel time (UTC+3), weekdays only
+    - cron: '0 5 * * 1-5'  # targets 8 AM Israel time (UTC+3), weekdays only
   workflow_dispatch:
     inputs:
       dry_run:
