@@ -103,22 +103,35 @@ LANG_TO_LOCALES = {
     "VI": ["vi-VN"],
     "ZH": ["zh-TW", "zh-CN", "zh-Hans"],
     "HI": ["hi-IN"],
-    "Arabic": ["ar"],
-    "Bulgarian": ["bg-BG"],
-    "Catalan": ["ca-ES"],
-    "Croatian": ["hr-HR"],
-    "Finnish": ["fi-FI"],
-    "Greek": ["el-GR"],
-    "Hebrew": ["he-IL"],
-    "Hungarian": ["hu-HU"],
-    "Latvian": ["lv-LV"],
-    "Lithuanian": ["lt-LT"],
-    "Romanian": ["ro-RO"],
-    "Malay": ["ms-MY"],
-    "Slovak": ["sk-SK"],
-    "Slovenian": ["sl-SI"],
-    "Tagalog": ["tl-PH"],
+    "AR": ["ar"],
+    "BG": ["bg-BG"],
+    "CA": ["ca-ES"],
+    "HR": ["hr-HR"],
+    "FI": ["fi-FI"],
+    "EL": ["el-GR"],
+    "HE": ["he-IL"],
+    "HU": ["hu-HU"],
+    "LV": ["lv-LV"],
+    "LT": ["lt-LT"],
+    "RO": ["ro-RO"],
+    "MS": ["ms-MY"],
+    "SK": ["sk-SK"],
+    "SL": ["sl-SI"],
+    "TL": ["tl-PH"],
 }
+
+
+def lang_label(locale_id, locale_to_lang):
+    """Return the uppercase language label for a Smartling locale id.
+
+    Falls back to the base subtag uppercased (e.g. 'pt' -> 'PT') so locales
+    missing from LANG_TO_LOCALES are reported as codes, never lowercase.
+    """
+    if locale_id in locale_to_lang:
+        return locale_to_lang[locale_id]
+    base = (locale_id or "").split("-")[0]
+    return locale_to_lang.get(base, base.upper())
+
 
 # Status texts on Monday that mean "not needed / already done"
 SKIP_STATUSES = {"done", "no need", "n/a", ""}
@@ -777,7 +790,7 @@ def main(dry_run=False):
         else:
             inprogress_locale_ids = []
 
-        inprogress_lang_names = sorted({locale_to_lang.get(l, l) for l in inprogress_locale_ids})
+        inprogress_lang_names = sorted({lang_label(l, locale_to_lang) for l in inprogress_locale_ids})
 
         if dry_run:
             if inprogress_lang_names:
@@ -803,7 +816,7 @@ def main(dry_run=False):
                 )
 
             if published_locales:
-                published_lang_names = sorted({locale_to_lang.get(loc, loc) for loc in published_locales})
+                published_lang_names = sorted({lang_label(loc, locale_to_lang) for loc in published_locales})
                 silent_langs = {"VI", "HI", "ID"}
                 report_lang_names = [l for l in published_lang_names if l not in silent_langs]
                 if report_lang_names:
